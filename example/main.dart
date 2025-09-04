@@ -4,7 +4,7 @@ void main() {
   final now = DateTime(2025, 9, 4, 15, 7, 9);
 
   print(
-    ChronosFormatter.formatDate(
+    ChronosFormatter.format(
       now,
       order: DateOrder.mdy,
       withHours: true,
@@ -14,7 +14,7 @@ void main() {
   // Output: 09/04/2025 03:07 PM
 
   print(
-    ChronosFormatter.formatDate(
+    ChronosFormatter.format(
       now,
       order: DateOrder.ymd,
       showDate: true,
@@ -23,6 +23,6 @@ void main() {
   );
   // Output: 2025/09/04
 
-  print(ChronosFormatter.formatDate(now, showDate: false, withHours: true));
+  print(ChronosFormatter.format(now, showDate: false, withHours: true));
   // Output: 15:07
 }

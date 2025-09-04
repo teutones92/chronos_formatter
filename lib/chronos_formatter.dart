@@ -1,21 +1,23 @@
+/// Defines the order of the date components (day, month, year).
 enum DateOrder {
-  dmy, // Day / Month / Year (04/09/2025)
-  mdy, // Month / Day / Year (09/04/2025)
-  ymd, // Year / Month / Day (2025/09/04)
+  dmy, // DD/MM/YYYY (e.g., 04/09/2025)
+  mdy, // MM/DD/YYYY (e.g., 09/04/2025)
+  ymd, // YYYY/MM/DD (e.g., 2025/09/04)
 }
 
 class ChronosFormatter {
   /// Formats a [DateTime] into a string with flexible options.
   ///
+  /// Parameters:
   /// - [symbol]: separator for the date (default '/')
   /// - [withHours]: include hours and minutes
   /// - [timeSymbol]: separator for the time (default ':')
-  /// - [withSeconds]: include seconds
-  /// - [padDay], [padMonth]: add leading zeros (e.g. 09 instead of 9)
-  /// - [padYear]: use 2-digit year if true, full year if false
+  /// - [withSeconds]: include seconds in the output
+  /// - [padDay], [padMonth]: add leading zeros to day/month (e.g. 09 instead of 9)
+  /// - [padYear]: use 2-digit year if true (25), full year if false (2025)
   /// - [is12HSystem]: use 12-hour format with AM/PM
   /// - [showDate]: include the date portion
-  /// - [order]: define date order (DMY, MDY, YMD)
+  /// - [order]: define the order of the date (DMY, MDY, YMD)
   ///
   /// Throws [ArgumentError] if both [showDate] and [withHours] are false.
   static String format(
@@ -44,7 +46,7 @@ class ChronosFormatter {
         ? date.year.toString().substring(2) // -> 25
         : date.year.toString(); // -> 2025
 
-    // Build formatted date string based on order
+    // Build formatted date string based on selected order
     String formattedDate;
     switch (order) {
       case DateOrder.dmy:
@@ -58,14 +60,17 @@ class ChronosFormatter {
         break;
     }
 
-    // Build hour string depending on 12H/24H system
-    final String hour = is12HSystem
+    // Build hour depending on 12H/24H system
+    final int rawHour = is12HSystem
         ? (date.hour == 0
-              ? '12'
+              ? 12
               : date.hour > 12
-              ? '${date.hour - 12}'
-              : '${date.hour}')
-        : (date.hour < 10 ? '0${date.hour}' : '${date.hour}');
+              ? date.hour - 12
+              : date.hour)
+        : date.hour;
+
+    // Ensure leading zero for hours < 10
+    final String hour = rawHour < 10 ? '0$rawHour' : '$rawHour';
 
     // Build minute and second with optional leading zero
     final String minute = date.minute < 10
@@ -78,7 +83,7 @@ class ChronosFormatter {
     // Append AM/PM if 12-hour system
     final String amPm = is12HSystem ? (date.hour >= 12 ? ' PM' : ' AM') : '';
 
-    // Build time string
+    // Build formatted time string
     final String formattedTime = withHours
         ? '$hour${timeSymbol ?? ':'}$minute${withSeconds ? '${timeSymbol ?? ':'}$second' : ''}$amPm'
         : '';
@@ -90,7 +95,7 @@ class ChronosFormatter {
       );
     }
 
-    // Return based on the chosen flags
+    // Return output depending on flags
     if (showDate && withHours) {
       return '$formattedDate $formattedTime';
     } else if (showDate) {
